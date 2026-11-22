@@ -1,71 +1,64 @@
-# eu-web-compliance · Catch the request before the cookie banner
+<div align="center">
+  <img src="assets/banner.jpg" alt="eu-web-compliance Agent Skill" width="100%" />
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Agent Skills Standard](https://img.shields.io/badge/Agent_Skills-standard-6340aa)](https://agentskills.io/specification)
-[![Node 18+](https://img.shields.io/badge/auditor-Node_18%2B-347447)](https://nodejs.org/)
+  <p>
+    <img src="https://img.shields.io/badge/Agent_Skill-agentskills.io-EE5B46?style=flat-square&labelColor=14110E" alt="Agent Skills Standard" />
+    <img src="https://img.shields.io/badge/Node-18%2B_(Zero_Deps)-14110E?style=flat-square&labelColor=14110E" alt="Node 18+" />
+    <img src="https://img.shields.io/badge/License-MIT-14110E?style=flat-square&labelColor=14110E" alt="MIT License" />
+  </p>
 
-A cookie banner can look perfect while a tracking script fires in the page head. Give your coding agent a repeatable way to find that request, fix it, and verify the result. The skill pairs a dependency-free source auditor with implementation patterns for consent, keyboard access and legal footers.
+  <p>
+    <strong>Stop shipping non-compliant EU frontends with AI.</strong><br />
+    Enforce GDPR/CNIL script blocking, EAA 2025 accessibility (WCAG 2.1 AA), and LCEN/DSA legal footers directly inside your AI coding agent.
+  </p>
+</div>
 
-```sh
-npx skills add florianguerrier/eu-web-compliance
+---
+
+### Quick Install
+
+```bash
+npx skills add Guerrier-florian/eu-web-compliance
 ```
 
-## Before and after
+Compatible with Antigravity, Cursor, Windsurf, Claude Code, Zed, and GitHub Copilot (`SKILL.md` + root `AGENTS.md`).
 
-| Before (Standard LLM) | After (With `eu-web-compliance`) |
-| --- | --- |
-| A banner asks about analytics after the tag manager has started. | The script URL stays inert until the visitor grants analytics. |
-| An embedded map loads when it approaches the viewport. | A local button creates the iframe after the matching grant and a click. |
-| “Accept all” is prominent. Refusing requires another screen. | Accept, reject and granular choices share the first layer. |
-| An icon looks like a button and responds to a mouse. | A named native button works by keyboard and exposes a visible focus ring. |
-| A generated footer links to generic legal copy. | Direct links lead to disclosures based on the operator, market and service. |
+---
 
-## Quick Start
+### Why this skill?
 
-1. Install the skill with the command above and select your agent. For an unpublished local checkout, run `npx skills add /absolute/path/to/this/checkout` from the consuming project.
-2. Give the agent a target and acceptance criteria. For example, **“Use eu-web-compliance to audit our Next.js checkout. Fix the Blockers, keep Maps off until consent, and report what you verified with the keyboard.”**
-3. To reproduce an audit from this repository, run the following command. Point it at your application's source tree. The default target is the current directory.
+| Area | Standard LLM Output | With eu-web-compliance |
+| :--- | :--- | :--- |
+| **Third-party scripts** | Injects GA4 / Pixel directly in `<head>` | Inert `type="text/plain"` placeholders activated only after explicit consent |
+| **Fonts & Embeds** | Loads Google Fonts CDN & raw YouTube `<iframe>` | Self-hosted fonts & click-to-load consent facades |
+| **Cookie Banner** | Dark patterns, hidden "Reject" button | Equal first-layer prominence for "Reject all" / "Accept all" + persistent withdrawal |
+| **EAA Accessibility** | Clickable `<div>`, missing `alt`, broken focus | Semantic landmarks, native buttons, `:focus-visible`, skip links, focus-trapped modals |
+| **Verification** | Guesswork | Zero-dependency CLI scanner (`audit-compliance.mjs`) gating `Blocker` findings |
 
-```sh
-node skills/eu-web-compliance/scripts/audit-compliance.mjs ../storefront
+---
+
+### Built-in Zero-Dependency Scanner
+
+Run the included audit script manually or let your agent execute it automatically before and after every change:
+
+```bash
+node skills/eu-web-compliance/scripts/audit-compliance.mjs ./src
 ```
-
-After installation, use the script inside the installed skill directory. The auditor itself needs only Node.js 18+ and can run offline.
-
-### Example output
-
-For an HTML page with a tracking script on line 2, an image without alt text on line 3 and an ungated map on line 4, the command exits with status 1.
 
 ```text
-checkout.html:2 [GDPR-BLOCKER] Gate the tracking script before it can load.
-checkout.html:3 [EAA-BLOCKER] Add an alt attribute to <img>.
-checkout.html:4 [GDPR-HIGH] Replace the live embed with a consent facade.
-Scanned: 1 | Blocker: 2 | High: 1 | Medium: 0
-Static score: 0% (0/1 files without findings)
+[GDPR-BLOCKER] src/app/layout.tsx:14 — Active third-party script (googletagmanager.com) without consent gate
+[GDPR-HIGH] src/components/Map.tsx:22 — Direct google.com/maps iframe without click-to-load facade
+[EAA-BLOCKER] src/components/Header.tsx:31 — Empty <button> missing aria-label or accessible text
+Summary: 2 Blockers · 1 High · 0 Medium (Exit code 1)
 ```
 
-| Exit | Meaning |
-| --- | --- |
-| 0 | No detected Blockers. Review High and Medium findings and the number of files scanned. |
-| 1 | At least one detected Blocker. |
-| 2 | The audit could not complete. Check arguments and filesystem access. |
+1. **Scan** the target directory and record baseline findings.
+2. **Triage** Blocker, High, and Medium issues.
+3. **Fix** using `references/gdpr-consent-patterns.md` and `references/eaa-accessibility-checklist.md`.
+4. **Verify** zero Blocker findings on re-scan + manual keyboard/network checks.
 
-The score is the percentage of scanned files with no findings. A zero-file scan reports N/A. The scanner reads HTML, JSX, TSX, Vue, Astro and PHP source. It skips node_modules, .git, .next, dist and nested symlinks.
+---
 
-## What needs a browser
+### License
 
-Static rules recognize common literal vendor URLs, missing attributes, empty links/buttons and generic click handlers. Dynamic URLs, CSS imports, template branches, component props, labels resolved by ID, client-side SDKs and server-forwarded events require inspection. An id on an input only identifies a possible label association. A framework condition around a live src can produce a finding even when the rendered gate works. Keep the runtime evidence with the report.
-
-Use a fresh browser profile to check requests before consent, after refusal and after withdrawal. Verify focus order, dialog containment, contrast, reduced motion and the footer links on actual routes. WCAG 2.1 AA is the baseline used here. Legal applicability depends on the country, service and operator. The linked rules distinguish France's LCEN disclosures, DSA intermediary duties and EAA service requirements. [Scope and four-step protocol](skills/eu-web-compliance/SKILL.md)
-
-## Compatible Agents
-
-Use the skills installer for **Antigravity, Cursor, Windsurf, Claude Code and Zed**. Select the intended agent at installation so the CLI can choose its discovery path. For a project that reads root instructions, merge the relevant rules from AGENTS.md and keep its referenced skill files available. [Installer support matrix](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) · [Root instructions](AGENTS.md)
-
-## Implementation references
-
-- [Consent patterns for React, Next.js and vanilla JS](skills/eu-web-compliance/references/gdpr-consent-patterns.md)
-- [Accessibility checklist with keyboard, form and modal examples](skills/eu-web-compliance/references/eaa-accessibility-checklist.md)
-- [Zero-dependency source auditor](skills/eu-web-compliance/scripts/audit-compliance.mjs)
-
-Released under the [MIT License](LICENSE). Copyright 2026 Florian Guerrier.
+MIT © 2026 [Florian Guerrier](https://florianguerrier.com/)
