@@ -69,6 +69,16 @@ test('positive fixture: <input> with aria-label or aria-labelledby is accepted',
   assert.match(res.stdout, /Blocker: 0/);
 });
 
+test('negative fixture: <label for="other"> wrapping <input id="email"> reports EAA-BLOCKER (for takes precedence)', () => {
+  const res = runScannerWithFixture('wrapped-mismatch-for.html', `
+    <label for="other">Email <input id="email" type="email"></label>
+  `);
+  assert.equal(res.exitCode, 1);
+  assert.match(res.stdout, /\[EAA-BLOCKER\] Associate the input with a label\./);
+  assert.match(res.stdout, /Blocker: 1/);
+  assert.match(res.stdout, /Clean-file rate: 0% \(0\/1 files without heuristic static findings; not a compliance or runtime pass\)/);
+});
+
 test('negative fixture: <input id="email"> with <label for="other"> reports EAA-BLOCKER', () => {
   const res = runScannerWithFixture('mismatch-for.html', `
     <form>
